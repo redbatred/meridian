@@ -12,7 +12,7 @@ import { toast } from "~/components";
 import { buildRounds } from "~/features/game/locationService";
 import { getProvider } from "~/features/panorama/providers";
 
-import { GameSocket, type SocketStatus } from "./socket";
+import { GameSocket, socketUrl, type SocketStatus } from "./socket";
 
 export interface ChatLine {
   id: number;
@@ -29,6 +29,10 @@ interface MultiplayerState {
   /** Set while the host is resolving locations for the room. */
   preparing: boolean;
   lastError: string | null;
+  /** Stops the unreachable warning repeating on every retry. */
+  announcedUnreachable: boolean;
+  /** The address the client is trying, shown when it cannot be reached. */
+  serverUrl: string;
 
   connect: () => void;
   disconnect: () => void;
@@ -89,6 +93,8 @@ export const useMultiplayerStore = create<MultiplayerState>((set, get) => ({
   chat: [],
   preparing: false,
   lastError: null,
+  announcedUnreachable: false,
+  serverUrl: socketUrl(),
 
   connect: () => {
     if (socket) return;
@@ -96,6 +102,14 @@ export const useMultiplayerStore = create<MultiplayerState>((set, get) => ({
     socket = new GameSocket({
       onStatus: (status) => {
         set({ status });
+
+        // Say so once, rather than leaving a queued action looking like a dead
+        // button. The socket keeps retrying underneath in case it comes up.
+        if (status === "unreachable" && !get().announcedUnreachable) {
+          set({ announcedUnreachable: true });
+          toast.problem("Cannot reach the game server. Multiplayer is unavailable.");
+        }
+        if (status === "open") set({ announcedUnreachable: false });
 
         // On a fresh connection, try to reclaim a seat left behind by a reload
         // or a dropped network.

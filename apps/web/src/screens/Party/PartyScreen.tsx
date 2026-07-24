@@ -60,6 +60,7 @@ export function PartyScreen() {
   const setPreferences = useProfileStore((state) => state.setPreferences);
 
   const status = useMultiplayerStore((state) => state.status);
+  const serverUrl = useMultiplayerStore((state) => state.serverUrl);
   const room = useMultiplayerStore((state) => state.room);
   const playerId = useMultiplayerStore((state) => state.playerId);
   const preparing = useMultiplayerStore((state) => state.preparing);
@@ -157,7 +158,13 @@ export function PartyScreen() {
 
           <span className={styles.status}>
             <span className={styles.statusDot} data-status={status} aria-hidden="true" />
-            {status === "open" ? "Connected" : status === "closed" ? "Offline" : "Connecting"}
+            {status === "open"
+              ? "Connected"
+              : status === "unreachable"
+                ? "No server"
+                : status === "closed"
+                  ? "Offline"
+                  : "Connecting"}
           </span>
         </header>
 
@@ -321,6 +328,25 @@ export function PartyScreen() {
               </Prose>
             </div>
 
+            {status === "unreachable" ? (
+              <Panel className={styles.offline}>
+                <PanelHeader title="No game server" aside="multiplayer unavailable" />
+                <Prose size="sm">
+                  Nothing is answering at the address this app was built with, so rooms cannot be
+                  created or joined. Single player is unaffected: Classic, Daily and Streak all run
+                  entirely in your browser.
+                </Prose>
+                <Data size="xs" tone="dim" className={styles.offlineUrl}>
+                  Tried {serverUrl}
+                </Data>
+                <Prose size="sm" style={{ marginTop: "var(--space-3)" }}>
+                  Multiplayer needs the game server running somewhere that keeps a process alive,
+                  which rules out serverless hosts. Deploy <code>apps/server</code>, then rebuild
+                  this app with <code>VITE_SERVER_URL</code> set to its address.
+                </Prose>
+              </Panel>
+            ) : null}
+
             <div className={styles.entrance}>
               <Panel className={styles.entranceCard}>
                 <PanelHeader title="Start a room" />
@@ -355,7 +381,13 @@ export function PartyScreen() {
                     </p>
                   </div>
 
-                  <Button variant="primary" size="lg" block disabled={!canSubmitName} onClick={handleCreate}>
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    block
+                    disabled={!canSubmitName || status === "unreachable"}
+                    onClick={handleCreate}
+                  >
                     Create the room
                   </Button>
                 </div>
@@ -392,7 +424,7 @@ export function PartyScreen() {
                     variant="secondary"
                     size="lg"
                     block
-                    disabled={!canSubmitName || code.length !== 6}
+                    disabled={!canSubmitName || code.length !== 6 || status === "unreachable"}
                   >
                     Join
                   </Button>

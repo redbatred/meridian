@@ -5,7 +5,19 @@ import {
   type ServerMessage,
 } from "@meridian/shared";
 
-export type SocketStatus = "closed" | "connecting" | "open" | "reconnecting";
+/**
+ * `unreachable` means we have never once connected and have stopped expecting
+ * to: almost always a deployment where the game server was never started, or
+ * where the web app does not know its address. It is kept distinct from
+ * `reconnecting`, which is a working server we have temporarily lost, because
+ * the two need very different things said to the player.
+ */
+export type SocketStatus =
+  | "closed"
+  | "connecting"
+  | "open"
+  | "reconnecting"
+  | "unreachable";
 
 export interface SocketListeners {
   onMessage(message: ServerMessage): void;
@@ -17,7 +29,15 @@ const RETRY_DELAYS = [500, 1_000, 2_000, 4_000, 8_000, 15_000];
 
 const HEARTBEAT_INTERVAL_MS = 25_000;
 
-function socketUrl(): string {
+/**
+ * Attempts without ever connecting before we call the server unreachable.
+ *
+ * Two is enough to rule out a transient hiccup while still failing fast enough
+ * that a player is not left staring at a button that does nothing.
+ */
+const ATTEMPTS_BEFORE_UNREACHABLE = 2;
+
+export function socketUrl(): string {
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
 
   const configured = import.meta.env.VITE_SERVER_URL?.trim();
@@ -53,6 +73,8 @@ export class GameSocket {
   private retryTimer: number | null = null;
   private heartbeatTimer: number | null = null;
   private closedByUs = false;
+  /** Whether a connection has ever succeeded, which separates "lost" from "absent". */
+  private everConnected = false;
 
   /** Queued while the socket is still opening. */
   private outbox: ClientMessage[] = [];
@@ -72,6 +94,7 @@ export class GameSocket {
 
     socket.addEventListener("open", () => {
       this.attempt = 0;
+      this.everConnected = true;
       this.listeners.onStatus("open");
       this.startHeartbeat();
 
@@ -138,7 +161,11 @@ export class GameSocket {
 
     const delay = RETRY_DELAYS[Math.min(this.attempt, RETRY_DELAYS.length - 1)] ?? 15_000;
     this.attempt += 1;
-    this.listeners.onStatus("reconnecting");
+
+    // Keep retrying either way, quietly, in case the server is only just coming
+    // up. What changes is what the player is told while that happens.
+    const givenUp = !this.everConnected && this.attempt > ATTEMPTS_BEFORE_UNREACHABLE;
+    this.listeners.onStatus(givenUp ? "unreachable" : "reconnecting");
 
     this.retryTimer = window.setTimeout(() => this.connect(), delay);
   }

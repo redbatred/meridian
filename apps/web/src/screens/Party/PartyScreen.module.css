@@ -64,6 +64,25 @@
   animation: blink 1s var(--ease-snap) infinite;
 }
 
+.statusDot[data-status="unreachable"] {
+  background-color: var(--far);
+}
+
+/* Shown in place of a dead Create button when no server is answering. */
+.offline {
+  border-color: rgba(191, 98, 66, 0.35);
+}
+
+.offlineUrl {
+  display: block;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--ink-000);
+  word-break: break-all;
+}
+
 @keyframes blink {
   50% {
     opacity: 0.25;
