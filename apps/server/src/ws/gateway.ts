@@ -176,6 +176,16 @@ export class Gateway {
         return;
       }
 
+      // Answered before any room is required. The client beats every twenty
+      // five seconds from the moment it connects, including while sitting on
+      // the lobby screen having joined nothing, and routing it through the
+      // in-room handler answered each one with "You are not in a room" — an
+      // error the client surfaces, so simply idling raised a warning a minute.
+      case "heartbeat": {
+        this.send(connection, { type: "heartbeat", at: Date.now() });
+        return;
+      }
+
       default:
         this.routeInRoom(connection, message);
     }
@@ -221,9 +231,6 @@ export class Gateway {
         return;
       case "chat":
         room.chat(playerId, message.text);
-        return;
-      case "heartbeat":
-        this.send(connection, { type: "heartbeat", at: Date.now() });
         return;
       default:
         return;
