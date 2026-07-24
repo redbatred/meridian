@@ -86,6 +86,41 @@ pnpm test         # domain tests
 pnpm typecheck    # every package
 ```
 
+## Deploying
+
+The two apps have genuinely different hosting needs, and this is the one thing
+worth getting right up front.
+
+**`apps/web` is a static site.** It builds to plain files and goes anywhere:
+Vercel, Netlify, Cloudflare Pages, GitHub Pages. The `vercel.json` in this
+repository already configures it, so on Vercel leave **Root Directory set to the
+repository root** and it will build the web app and nothing else. Pointing the
+root directory at `apps/server` instead makes Vercel try to build the game
+server, which is not what you want and will not work.
+
+Single player is complete on a static host: Classic, Daily and Streak all run
+entirely in the browser.
+
+**`apps/server` is a long-lived process, not a serverless function.** It holds
+open WebSocket connections and keeps room state in memory between messages.
+Serverless platforms, Vercel included, cannot host that. Multiplayer needs a
+host that runs a persistent process, such as Railway, Render or Fly.io:
+
+```bash
+pnpm --filter @meridian/server build
+pnpm --filter @meridian/server start   # honours PORT
+```
+
+Then point the web app at it by setting an environment variable at build time:
+
+```
+VITE_SERVER_URL=https://your-server-host.example.com
+```
+
+Without it the client assumes the server shares its origin, which is true in a
+single-host deployment and false on a static host, where multiplayer will simply
+fail to connect. Set `CORS_ORIGIN` on the server to the web app's URL.
+
 ## Attribution
 
 Map tiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,

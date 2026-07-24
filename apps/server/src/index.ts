@@ -6,14 +6,23 @@ import { z } from "zod";
 import { dailySeed, utcDateKey } from "@meridian/shared";
 
 import { config, isProduction } from "./config.js";
-import { DailyBoard } from "./daily/DailyBoard.js";
+import { DailyBoard, type DailySubmission } from "./daily/DailyBoard.js";
 import { Gateway } from "./ws/gateway.js";
 
 const dateKeySchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected an ISO date such as 2026-07-23");
 
-const submissionSchema = z.object({
+/**
+ * Annotated with the type it must produce rather than leaning on inference.
+ *
+ * Zod's inferred shape is sensitive to how its own types resolve, and a install
+ * that resolves them differently can quietly widen every field to optional.
+ * Naming the output type here means the schema and `DailySubmission` are checked
+ * against each other, and a mismatch is an error in this file rather than a
+ * confusing one at the call site.
+ */
+const submissionSchema: z.ZodType<DailySubmission> = z.object({
   dateKey: dateKeySchema,
   name: z.string().min(1).max(20),
   score: z.number().min(0).max(25_000),
