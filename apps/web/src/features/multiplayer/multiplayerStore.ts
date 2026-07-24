@@ -77,6 +77,8 @@ function writeStoredSeat(seat: StoredSeat | null): void {
 
 let socket: GameSocket | null = null;
 let chatId = 1;
+/** True between sending a rejoin and hearing back, so its failure reads right. */
+let rejoinInFlight = false;
 
 /**
  * The multiplayer client.
@@ -111,17 +113,28 @@ export const useMultiplayerStore = create<MultiplayerState>((set, get) => ({
         }
         if (status === "open") set({ announcedUnreachable: false });
 
-        // On a fresh connection, try to reclaim a seat left behind by a reload
-        // or a dropped network.
-        if (status === "open" && !get().room) {
+        // Reclaim the seat on every fresh connection, including one that
+        // replaces a dropped socket while a room is still on screen.
+        //
+        // A seat belongs to a connection, so a reconnect arrives with none.
+        // Skipping the rejoin whenever room state was still held left the
+        // player looking at a lobby they no longer occupied, and every action
+        // from it came back as "You are not in a room". The rejoin is sent
+        // before any queued messages are flushed, so an action taken during
+        // the outage is delivered to a seat that exists again.
+        if (status === "open") {
           const stored = readStoredSeat();
-          if (stored) socket?.send({ type: "rejoin-room", ...stored });
+          if (stored) {
+            rejoinInFlight = true;
+            socket?.send({ type: "rejoin-room", ...stored });
+          }
         }
       },
 
       onMessage: (message) => {
         switch (message.type) {
           case "joined":
+            rejoinInFlight = false;
             writeStoredSeat({ code: message.state.code, token: message.token });
             set({ room: message.state, playerId: message.playerId, lastError: null });
             return;
@@ -139,15 +152,33 @@ export const useMultiplayerStore = create<MultiplayerState>((set, get) => ({
             set({ room: null, playerId: null, chat: [] });
             return;
 
-          case "error":
-            // A failed rejoin is expected whenever a room has since closed, so
-            // it clears the stale seat instead of shouting about it.
-            if (message.code === "room-not-found" || message.code === "invalid-state") {
+          case "error": {
+            const seatGone =
+              message.code === "room-not-found" || message.code === "invalid-state";
+
+            // A rejoin that fails means the room is genuinely gone: the server
+            // restarted, or a free instance slept, and rooms are held in
+            // memory. Put the player back at the entrance rather than leaving
+            // them in a lobby that no longer exists, where every button would
+            // fail one at a time.
+            if (rejoinInFlight && seatGone) {
+              rejoinInFlight = false;
               writeStoredSeat(null);
+
+              const wasShowingRoom = get().room !== null;
+              set({ room: null, playerId: null, chat: [], lastError: message.message });
+
+              if (wasShowingRoom) {
+                toast.problem("That room has closed. The server restarted, so rooms were cleared.");
+              }
+              return;
             }
+
+            if (seatGone) writeStoredSeat(null);
             set({ lastError: message.message });
             toast.problem(message.message);
             return;
+          }
 
           case "heartbeat":
             return;
@@ -180,6 +211,8 @@ export const useMultiplayerStore = create<MultiplayerState>((set, get) => ({
   leaveRoom: () => {
     socket?.send({ type: "leave-room" });
     writeStoredSeat(null);
+    // Leaving on purpose means any rejoin still in flight is no longer wanted.
+    rejoinInFlight = false;
     set({ room: null, playerId: null, chat: [] });
   },
 
