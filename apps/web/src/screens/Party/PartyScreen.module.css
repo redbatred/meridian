@@ -1,0 +1,181 @@
+.screen {
+  position: relative;
+  min-height: 100dvh;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: min(60rem, 100% - var(--space-6));
+  margin-inline: auto;
+  padding-block: var(--space-6) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  transition: color var(--duration-fast) var(--ease-snap);
+}
+
+.back:hover {
+  color: var(--text-primary);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--text-faint);
+}
+
+.statusDot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--text-faint);
+}
+
+.statusDot[data-status="open"] {
+  background-color: var(--near);
+}
+
+.statusDot[data-status="reconnecting"],
+.statusDot[data-status="connecting"] {
+  background-color: var(--brass);
+  animation: blink 1s var(--ease-snap) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* -------------------------------------------------------------- entrance */
+
+.entrance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--space-5);
+}
+
+.entranceCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ----------------------------------------------------------------- lobby */
+
+.lobby {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .lobby {
+    grid-template-columns: 1fr;
+  }
+}
+
+.code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--brass-wash-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--brass-wash);
+}
+
+.codeValue {
+  font-family: var(--font-data);
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--brass-bright);
+  text-indent: 0.3em;
+}
+
+.lobbyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.hint {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  line-height: var(--leading-snug);
+}
+
+/* ------------------------------------------------------------------ chat */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chatLog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 10rem;
+  overflow-y: auto;
+  padding-right: var(--space-2);
+}
+
+.chatLine {
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
+}
+
+.chatName {
+  color: var(--brass);
+  margin-right: var(--space-2);
+}
+
+.chatEmpty {
+  font-size: var(--text-sm);
+  color: var(--text-faint);
+}
+
+.chatForm {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.chatInput {
+  flex: 1;
+}

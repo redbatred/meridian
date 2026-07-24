@@ -1,0 +1,13 @@
+.mark {
+  flex: none;
+  color: var(--text-secondary);
+  transition: color var(--duration-fast) var(--ease-snap);
+}
+
+.self {
+  color: var(--brass);
+}
+
+.muted {
+  color: var(--text-faint);
+}

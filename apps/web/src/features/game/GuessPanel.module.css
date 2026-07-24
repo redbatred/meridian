@@ -1,0 +1,209 @@
+.panel {
+  position: absolute;
+  z-index: var(--z-guess-map);
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: var(--panel-width);
+  transition:
+    width var(--duration-base) var(--ease-settle),
+    opacity var(--duration-fast) var(--ease-snap);
+}
+
+/* Collapsed, the map is a small chart in the corner. Hovering or pinning it
+   opens it out. Nothing is hidden behind a click, which matters when a round
+   is on a clock. */
+.panel[data-open="false"] {
+  --panel-width: 15rem;
+  opacity: 0.85;
+}
+
+.panel[data-open="true"] {
+  --panel-width: min(34rem, 42vw);
+  opacity: 1;
+}
+
+.mapFrame {
+  position: relative;
+  height: var(--map-height);
+  /* A brass hairline rather than a bone one: the map is a light plate now, and
+     a pale border against pale paper would disappear. */
+  border: 1px solid rgba(200, 155, 60, 0.35);
+  border-radius: var(--radius-sm);
+  background-color: #c4d0d6;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  transition: height var(--duration-base) var(--ease-settle);
+}
+
+.panel[data-open="false"] .mapFrame {
+  --map-height: 9rem;
+}
+
+.panel[data-open="true"] .mapFrame {
+  --map-height: min(24rem, 40vh);
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Crosshairs at the frame corners, so the map reads as a chart plate. */
+.corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--brass-deep);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.cornerTL {
+  top: 5px;
+  left: 5px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.cornerTR {
+  top: 5px;
+  right: 5px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+}
+.cornerBL {
+  bottom: 5px;
+  left: 5px;
+  border-bottom: 1px solid;
+  border-left: 1px solid;
+}
+.cornerBR {
+  bottom: 5px;
+  right: 5px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+/* ------------------------------------------------------------------- bar */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--line);
+  overflow: hidden;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background-color: rgba(8, 9, 11, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--text-tertiary);
+  transition:
+    color var(--duration-fast) var(--ease-snap),
+    background-color var(--duration-fast) var(--ease-snap);
+}
+
+.tool:hover {
+  color: var(--text-primary);
+  background-color: rgba(24, 27, 32, 0.9);
+}
+
+.tool[data-active="true"] {
+  color: var(--brass);
+}
+
+.action {
+  flex: 1;
+}
+
+/* ---------------------------------------------------------------- streak */
+
+/* Streak mode replaces the map with a country picker: a search field over a
+   scrolling list. Precision does not matter there, only the name. */
+.countryPicker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: min(24rem, 46vh);
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: rgba(8, 9, 11, 0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg);
+}
+
+.countryList {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.countryOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: left;
+  transition:
+    color var(--duration-fast) var(--ease-snap),
+    background-color var(--duration-fast) var(--ease-snap);
+}
+
+.countryOption:hover {
+  color: var(--text-primary);
+  background-color: rgba(237, 233, 224, 0.05);
+}
+
+.countryOption[data-selected="true"] {
+  color: var(--brass-bright);
+  background-color: var(--brass-wash);
+}
+
+.countryEmpty {
+  padding: var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-faint);
+}
+
+@media (max-width: 720px) {
+  .panel {
+    right: var(--space-3);
+    bottom: var(--space-3);
+    left: var(--space-3);
+    width: auto;
+  }
+
+  .panel[data-open="false"] .mapFrame {
+    --map-height: 7rem;
+  }
+
+  .panel[data-open="true"] .mapFrame {
+    --map-height: 45vh;
+  }
+}

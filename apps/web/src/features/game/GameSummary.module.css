@@ -1,0 +1,145 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-overlay);
+  overflow-y: auto;
+  background-color: var(--ink-100);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: min(64rem, 100% - var(--space-6));
+  margin-inline: auto;
+  padding-block: var(--space-7) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* ------------------------------------------------------------------ crown */
+
+.crown {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-6);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.outOf {
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--text-faint);
+}
+
+/* ------------------------------------------------------------------ rounds */
+
+.rounds {
+  display: flex;
+  flex-direction: column;
+}
+
+.round {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 8rem 7rem;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.round:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.roundIndex {
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--text-faint);
+}
+
+.roundPlace {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.roundName {
+  font-size: var(--text-base);
+  color: var(--text-primary);
+}
+
+.roundCoords {
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--text-faint);
+}
+
+.roundMeter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.roundScore {
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .crown {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .total {
+    align-items: flex-start;
+  }
+
+  .round {
+    grid-template-columns: 1.75rem minmax(0, 1fr) 5.5rem;
+  }
+
+  .roundMeter {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ actions */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.summaryStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1px;
+  background-color: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.summaryStat {
+  padding: var(--space-4);
+  background-color: var(--ink-200);
+}

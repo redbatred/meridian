@@ -1,0 +1,125 @@
+/* The micro-label. Appears above almost every group in the interface and is
+   what gives the whole thing its instrument-panel register. */
+.label {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  line-height: 1.4;
+}
+
+.labelBright {
+  color: var(--text-secondary);
+}
+
+.labelBrass {
+  color: var(--brass);
+}
+
+/* An eyebrow is a label with a rule running out from it to the end of its
+   container. Used to open a section without needing a heavier heading. */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--line);
+}
+
+/* ------------------------------------------------------------------ display */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--bone-strong);
+}
+
+.displayXl {
+  font-size: var(--text-display-xl);
+}
+.displayLg {
+  font-size: var(--text-display-lg);
+}
+.displayMd {
+  font-size: var(--text-display-md);
+}
+.displaySm {
+  font-size: var(--text-display-sm);
+}
+
+/* Italic is the display face's most distinctive cut. Reserved for a single
+   emphasised word inside a title, never for a whole line. */
+.accent {
+  font-style: italic;
+  color: var(--brass);
+}
+
+/* --------------------------------------------------------------------- data */
+
+.data {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.dataXs {
+  font-size: var(--text-data-xs);
+}
+.dataSm {
+  font-size: var(--text-data-sm);
+}
+.dataBase {
+  font-size: var(--text-data-base);
+}
+.dataLg {
+  font-size: var(--text-data-lg);
+}
+.dataXl {
+  font-size: var(--text-data-xl);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.dataBrass {
+  color: var(--brass);
+}
+.dataNear {
+  color: var(--near);
+}
+.dataFar {
+  color: var(--far);
+}
+.dataDim {
+  color: var(--text-tertiary);
+}
+
+/* --------------------------------------------------------------------- prose */
+
+.prose {
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+  max-width: 62ch;
+}
+
+.proseSm {
+  font-size: var(--text-sm);
+}
+
+.proseTight {
+  line-height: var(--leading-snug);
+}

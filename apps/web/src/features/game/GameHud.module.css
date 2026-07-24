@@ -1,0 +1,195 @@
+/* Every HUD cluster floats over live imagery, so each one is a frosted plate
+   with a hairline edge. Nothing is opaque; the view stays readable underneath. */
+.cluster {
+  position: absolute;
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: rgba(8, 9, 11, 0.72);
+  backdrop-filter: blur(16px) saturate(0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(0.9);
+  box-shadow: var(--shadow-md);
+}
+
+.topLeft {
+  top: var(--space-4);
+  left: var(--space-4);
+}
+
+.topRight {
+  top: var(--space-4);
+  right: var(--space-4);
+}
+
+.divider {
+  width: 1px;
+  align-self: stretch;
+  background-color: var(--line);
+}
+
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.exit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  transition: color var(--duration-fast) var(--ease-snap);
+}
+
+.exit:hover {
+  color: var(--text-primary);
+}
+
+/* ------------------------------------------------------------------ timer */
+
+.timer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 5.5rem;
+}
+
+/* Under fifteen seconds the readout switches to the alert hue and starts to
+   pulse. It is the only place in the interface that raises its voice. */
+.timerUrgent {
+  color: var(--far);
+  animation: pulse 1s var(--ease-snap) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* -------------------------------------------------------------- controls */
+
+.controls {
+  position: absolute;
+  z-index: var(--z-hud);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.controlStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--line);
+  overflow: hidden;
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background-color: rgba(8, 9, 11, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--text-secondary);
+  transition:
+    color var(--duration-fast) var(--ease-snap),
+    background-color var(--duration-fast) var(--ease-snap);
+}
+
+.control:hover:not(:disabled) {
+  color: var(--brass-bright);
+  background-color: rgba(24, 27, 32, 0.9);
+}
+
+.control:disabled {
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------- compass */
+
+.compass {
+  position: relative;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  background-color: rgba(8, 9, 11, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: grid;
+  place-items: center;
+}
+
+.compassDial {
+  position: absolute;
+  inset: 0;
+  color: var(--line-strong);
+  transition: transform var(--duration-fast) linear;
+}
+
+.compassNeedle {
+  fill: var(--brass);
+}
+
+.compassReading {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--text-secondary);
+  letter-spacing: 0;
+}
+
+/* ----------------------------------------------------------- restrictions */
+
+.restrictions {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: rgba(8, 9, 11, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.restriction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--far);
+}
+
+@media (max-width: 720px) {
+  .cluster {
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .compass {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .controls {
+    bottom: var(--space-3);
+    left: var(--space-3);
+  }
+}

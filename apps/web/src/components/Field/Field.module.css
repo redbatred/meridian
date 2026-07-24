@@ -1,0 +1,65 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hint {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  line-height: var(--leading-snug);
+}
+
+.error {
+  color: var(--far);
+}
+
+/* ---------------------------------------------------------------- input */
+
+.input {
+  width: 100%;
+  height: var(--control-height);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--ink-100);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  transition:
+    border-color var(--duration-fast) var(--ease-snap),
+    background-color var(--duration-fast) var(--ease-snap);
+}
+
+.input::placeholder {
+  color: var(--text-faint);
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--text-faint);
+}
+
+.input:focus {
+  border-color: var(--brass);
+  background-color: var(--ink-200);
+}
+
+.input:disabled {
+  opacity: 0.5;
+}
+
+.invalid {
+  border-color: var(--far);
+}
+
+/* A code input: short, wide-tracked, monospaced, uppercase. */
+.code {
+  font-family: var(--font-data);
+  font-size: var(--text-xl);
+  letter-spacing: 0.4em;
+  text-align: center;
+  text-transform: uppercase;
+  height: var(--control-height-lg);
+  padding-inline: var(--space-2);
+  /* Tracking adds a trailing gap that would push the text off centre. */
+  text-indent: 0.4em;
+}

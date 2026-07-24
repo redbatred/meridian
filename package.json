@@ -1,0 +1,25 @@
+{
+  "name": "meridian",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meridian, a world geography guessing game",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "dev:web": "pnpm --filter @meridian/web dev",
+    "dev:server": "pnpm --filter @meridian/server dev",
+    "build": "pnpm --filter @meridian/shared build && pnpm --filter @meridian/server build && pnpm --filter @meridian/web build",
+    "start": "pnpm --filter @meridian/server start",
+    "preview": "pnpm --filter @meridian/web preview",
+    "test": "pnpm --filter @meridian/shared test",
+    "typecheck": "pnpm -r typecheck",
+    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/*/dist packages/*/dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  },
+  "packageManager": "pnpm@10.0.0"
+}

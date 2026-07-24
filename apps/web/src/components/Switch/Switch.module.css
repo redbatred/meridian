@@ -1,0 +1,81 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  padding-block: var(--space-2);
+  text-align: left;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.description {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  line-height: var(--leading-snug);
+}
+
+/* The track is a hairline slot; the thumb is a solid bar that slides in it.
+   Squared off, like a physical toggle on a panel. */
+.track {
+  position: relative;
+  flex: none;
+  width: 2.5rem;
+  height: 1.125rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--ink-100);
+  transition:
+    background-color var(--duration-fast) var(--ease-snap),
+    border-color var(--duration-fast) var(--ease-snap);
+}
+
+.thumb {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: calc(50% - 1px);
+  height: calc(100% - 2px);
+  background-color: var(--text-faint);
+  border-radius: 1px;
+  transition:
+    transform var(--duration-fast) var(--ease-snap),
+    background-color var(--duration-fast) var(--ease-snap);
+}
+
+.on .track {
+  border-color: var(--brass);
+  background-color: var(--brass-wash);
+}
+
+.on .thumb {
+  transform: translateX(100%);
+  background-color: var(--brass);
+}
+
+.row:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.row:hover:not(:disabled) .track {
+  border-color: var(--text-faint);
+}
+
+.row.on:hover:not(:disabled) .track {
+  border-color: var(--brass-bright);
+}

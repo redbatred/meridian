@@ -1,0 +1,74 @@
+.viewport {
+  position: fixed;
+  bottom: var(--space-5);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(28rem, calc(100vw - var(--space-6)));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: rgba(16, 18, 22, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  pointer-events: auto;
+  animation: rise var(--duration-base) var(--ease-settle);
+}
+
+/* Tone is carried by the icon alone. No tinted panels, no coloured edges. */
+.icon {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.near .icon {
+  color: var(--near);
+}
+
+.far .icon {
+  color: var(--far);
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+  line-height: var(--leading-snug);
+}
+
+.dismiss {
+  flex: none;
+  color: var(--text-faint);
+  transition: color var(--duration-fast) var(--ease-snap);
+}
+
+.dismiss:hover {
+  color: var(--text-primary);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

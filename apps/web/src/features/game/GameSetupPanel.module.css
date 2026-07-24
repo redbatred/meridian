@@ -1,0 +1,106 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ----------------------------------------------------------------- maps */
+
+/* No scroll region of its own: the dialog body is the single scrolling area,
+   and nesting a second one makes the wheel behave unpredictably. */
+.maps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mapGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mapGroupLabel {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+.mapList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mapChip {
+  height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition:
+    border-color var(--duration-fast) var(--ease-snap),
+    color var(--duration-fast) var(--ease-snap),
+    background-color var(--duration-fast) var(--ease-snap);
+}
+
+.mapChip:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  color: var(--text-primary);
+}
+
+.mapChip[data-selected="true"] {
+  border-color: var(--brass);
+  background-color: var(--brass-wash);
+  color: var(--brass-bright);
+}
+
+.mapChip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mapDescription {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  line-height: var(--leading-snug);
+}
+
+.difficulty {
+  color: var(--text-faint);
+}
+
+/* ------------------------------------------------------------- movement */
+
+.movementLegend {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-faint);
+  transition: color var(--duration-fast) var(--ease-snap);
+}
+
+/* An allowed affordance reads in brass; a removed one is struck through. */
+.legendItem[data-on="true"] {
+  color: var(--brass);
+}
+
+.legendItem[data-on="false"] {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}

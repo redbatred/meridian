@@ -1,0 +1,100 @@
+.board {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.rank {
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--text-faint);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.self .name {
+  color: var(--brass-bright);
+}
+
+.eliminated .name,
+.eliminated .rank {
+  color: var(--text-faint);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.disconnected .name {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+.tags {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-faint);
+}
+
+.reading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* A single tick that appears once a player has locked in. Tells everyone who
+   the room is still waiting for without a wall of status text. */
+.guessed {
+  color: var(--brass);
+}
+
+.pending {
+  color: var(--text-faint);
+  animation: breathe 1.6s var(--ease-snap) infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.health {
+  width: 5rem;
+}
+
+.delta {
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--far);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pending {
+    animation: none;
+  }
+}

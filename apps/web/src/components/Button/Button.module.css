@@ -1,0 +1,145 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-snap),
+    border-color var(--duration-fast) var(--ease-snap),
+    color var(--duration-fast) var(--ease-snap),
+    transform var(--duration-instant) var(--ease-snap),
+    box-shadow var(--duration-fast) var(--ease-snap);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.38;
+}
+
+/* ---------------------------------------------------------------- variants */
+
+/* Primary is the only place a filled brass surface appears. Keeping it rare is
+   what makes it read as "this is the action". */
+.primary {
+  background-color: var(--brass);
+  color: var(--ink-000);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.primary:hover:not(:disabled) {
+  background-color: var(--brass-bright);
+  box-shadow: var(--shadow-md);
+}
+
+.secondary {
+  border: 1px solid var(--line-strong);
+  color: var(--text-primary);
+  background-color: rgba(237, 233, 224, 0.02);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--brass);
+  color: var(--brass-bright);
+  background-color: var(--brass-wash);
+}
+
+.ghost {
+  color: var(--text-secondary);
+}
+
+.ghost:hover:not(:disabled) {
+  color: var(--text-primary);
+  background-color: rgba(237, 233, 224, 0.05);
+}
+
+.danger {
+  border: 1px solid rgba(191, 98, 66, 0.4);
+  color: var(--far);
+}
+
+.danger:hover:not(:disabled) {
+  background-color: var(--far-wash);
+  border-color: var(--far);
+}
+
+/* ------------------------------------------------------------------ sizes */
+
+.sm {
+  height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.lg {
+  height: var(--control-height-lg);
+  padding-inline: var(--space-6);
+  font-size: var(--text-base);
+  letter-spacing: var(--tracking-label);
+}
+
+.block {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------- loading */
+
+.loading {
+  color: transparent;
+  pointer-events: none;
+}
+
+.spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.spinner::after {
+  content: "";
+  width: 0.875em;
+  height: 0.875em;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin 640ms linear infinite;
+}
+
+.primary .spinner::after {
+  color: var(--ink-000);
+}
+
+.secondary .spinner::after,
+.ghost .spinner::after,
+.danger .spinner::after {
+  color: var(--text-primary);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* A keyboard hint rendered inside the button, for actions with a shortcut. */
+.hint {
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  opacity: 0.55;
+  letter-spacing: 0;
+  text-transform: none;
+}

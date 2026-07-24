@@ -1,0 +1,51 @@
+.fallback {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.rose {
+  width: 4rem;
+  height: 4rem;
+  color: var(--line-strong);
+  animation: settle 2.4s var(--ease-settle) infinite;
+}
+
+.needle {
+  fill: var(--brass);
+  stroke: none;
+}
+
+/* The needle swings past its mark and settles, the way a real compass does. */
+@keyframes settle {
+  0% {
+    transform: rotate(-14deg);
+  }
+  35% {
+    transform: rotate(9deg);
+  }
+  62% {
+    transform: rotate(-4deg);
+  }
+  82% {
+    transform: rotate(2deg);
+  }
+  100% {
+    transform: rotate(-14deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rose {
+    animation: none;
+  }
+}

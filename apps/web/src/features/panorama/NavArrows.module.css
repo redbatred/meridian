@@ -1,0 +1,68 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Arrows are positioned in pixels by projection, so no bottom anchor here.
+   Large and semi-transparent, the way Street View's road arrows are: present
+   enough to invite a click, sheer enough to never hide the road underneath. */
+.arrow {
+  position: absolute;
+  width: 6.5rem;
+  height: 7rem;
+  padding: 0;
+  pointer-events: auto;
+  transform-origin: center center;
+  transition:
+    opacity var(--duration-fast) var(--ease-snap),
+    filter var(--duration-fast) var(--ease-snap);
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5));
+  opacity: 0.72;
+}
+
+.arrow svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chevron {
+  fill: rgba(255, 255, 255, 0.82);
+  stroke: rgba(8, 9, 11, 0.35);
+  stroke-width: 1;
+  transition: fill var(--duration-fast) var(--ease-snap);
+}
+
+.shadow {
+  fill: rgba(8, 9, 11, 0.22);
+}
+
+/* Hovering brings it forward and turns it brass, so the target is unmistakable. */
+.arrow:hover {
+  opacity: 1;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.6));
+}
+
+.arrow:hover .chevron {
+  fill: var(--brass-bright);
+}
+
+.arrow:active {
+  opacity: 0.9;
+  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.6));
+}
+
+/* Turnings read a touch quieter than the road straight ahead. */
+.arrow[data-kind="turn"] {
+  opacity: 0.58;
+}
+
+@media (max-width: 720px) {
+  .arrow {
+    width: 5rem;
+    height: 5.5rem;
+  }
+}

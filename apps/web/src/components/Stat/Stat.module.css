@@ -1,0 +1,74 @@
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.inline {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.unit {
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--text-tertiary);
+  letter-spacing: 0;
+}
+
+/* A row of stats separated by hairlines, used across summary screens. */
+.group {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.groupBordered > * + * {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.groupRow {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0;
+}
+
+.groupRow.groupBordered > * + * {
+  padding-top: 0;
+  border-top: none;
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--line);
+}
+
+.groupRow > * + * {
+  padding-left: var(--space-5);
+}
+
+@media (max-width: 640px) {
+  .groupRow {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: var(--space-4);
+  }
+
+  .groupRow > * + * {
+    padding-left: 0;
+  }
+
+  .groupRow.groupBordered > * + * {
+    padding-left: 0;
+    border-left: none;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+}

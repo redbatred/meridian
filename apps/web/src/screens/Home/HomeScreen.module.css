@@ -1,0 +1,392 @@
+.screen {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(78rem, 100% - var(--space-6));
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------------ masthead */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.wordmarkText {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.01em;
+  color: var(--bone-strong);
+}
+
+.wordmarkRule {
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--text-faint);
+  letter-spacing: var(--tracking-wide);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  transition:
+    color var(--duration-fast) var(--ease-snap),
+    background-color var(--duration-fast) var(--ease-snap);
+}
+
+.navLink:hover {
+  color: var(--text-primary);
+  background-color: rgba(237, 233, 224, 0.05);
+}
+
+/* --------------------------------------------------------------------- hero */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-7);
+  padding-block: clamp(var(--space-5), 5vh, var(--space-7)) var(--space-6);
+}
+
+.heroTitle {
+  /* The display face is set tight and large; it is the loudest thing here and
+     everything else is deliberately quiet around it. Capped against viewport
+     height as well as width so the mode grid is never pushed off a short
+     laptop screen, which is where most of this will be played. */
+  font-size: min(var(--text-display-xl), 11.5vh);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.heroAside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+}
+
+/* A live coordinate readout, purely atmospheric. It sets the register of the
+   whole page before a player has read a single word of copy. */
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.readoutRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+    padding-block: var(--space-7) var(--space-6);
+  }
+}
+
+/* ------------------------------------------------------------------ notice */
+
+/* Shown when no imagery provider is connected, so nobody starts a round
+   expecting photographs and gets the generated world without being told. */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--brass-wash-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--brass-wash);
+}
+
+.noticeIcon {
+  flex: none;
+  color: var(--brass);
+}
+
+.noticeText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.noticeTitle {
+  font-size: var(--text-sm);
+  color: var(--bone-strong);
+}
+
+.noticeNote {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: var(--leading-snug);
+}
+
+@media (max-width: 640px) {
+  .notice {
+    flex-wrap: wrap;
+  }
+}
+
+/* -------------------------------------------------------------------- modes */
+
+.modes {
+  display: grid;
+  /* Placement is explicit rather than left to auto flow. Six equal columns and
+     named areas mean the block has no holes and no orphan on the last row, at
+     any content length. */
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-areas:
+    "classic classic classic daily  daily  daily"
+    "classic classic classic streak streak streak"
+    "party   party   duel    duel   royale royale";
+  gap: 1px;
+  /* One shared hairline grid: cells sit on a background that shows through the
+     gaps, so the whole block reads as a single ruled sheet. */
+  background-color: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.mode {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 11rem;
+  padding: var(--space-5);
+  background-color: var(--ink-200);
+  text-align: left;
+  transition:
+    background-color var(--duration-base) var(--ease-snap),
+    transform var(--duration-base) var(--ease-settle);
+}
+
+/* Classic is the game; it gets the space to say so. */
+.areaClassic {
+  grid-area: classic;
+  min-height: 17rem;
+}
+.areaDaily {
+  grid-area: daily;
+}
+.areaStreak {
+  grid-area: streak;
+}
+.areaParty {
+  grid-area: party;
+}
+.areaDuel {
+  grid-area: duel;
+}
+.areaRoyale {
+  grid-area: royale;
+}
+
+.mode:hover {
+  background-color: var(--ink-300);
+}
+
+.mode:hover .modeName {
+  color: var(--brass-bright);
+}
+
+.mode:hover .modeIndex {
+  color: var(--brass);
+}
+
+.mode:disabled {
+  cursor: not-allowed;
+}
+
+.mode:disabled:hover {
+  background-color: var(--ink-200);
+}
+
+.modeHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.modeIndex {
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+  color: var(--text-faint);
+  transition: color var(--duration-base) var(--ease-snap);
+}
+
+.modeName {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--bone-strong);
+  transition: color var(--duration-base) var(--ease-snap);
+}
+
+.areaClassic .modeName {
+  font-size: 3rem;
+}
+
+.modeTagline {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: var(--leading-snug);
+}
+
+.modeDescription {
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+  line-height: var(--leading-normal);
+  max-width: 42ch;
+}
+
+.modeFoot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-faint);
+  font-family: var(--font-data);
+  font-size: var(--text-data-xs);
+}
+
+.modeBadge {
+  margin-left: auto;
+  color: var(--brass);
+}
+
+@media (max-width: 1040px) {
+  .modes {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-areas:
+      "classic classic"
+      "daily   streak"
+      "party   duel"
+      "royale  royale";
+  }
+
+  .areaClassic {
+    min-height: 13rem;
+  }
+
+  .areaClassic .modeName {
+    font-size: 2.25rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .modes {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "classic"
+      "daily"
+      "streak"
+      "party"
+      "duel"
+      "royale";
+  }
+}
+
+/* ------------------------------------------------------------------- footer */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding-block: var(--space-5) var(--space-6);
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sourceDot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--brass);
+}
+
+.sourceDotOffline {
+  background-color: var(--text-faint);
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ------------------------------------------------------- entrance sequence */
+
+/* One orchestrated load: the masthead, then the title, then each mode cell in
+   turn. Staggering by row makes the grid assemble rather than simply appear. */
+.reveal {
+  animation: rise var(--duration-slow) var(--ease-settle) backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}

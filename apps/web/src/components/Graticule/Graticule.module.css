@@ -1,0 +1,114 @@
+/* The graticule: the latitude and longitude grid that sits under the entire
+   interface. It is the one motif every screen shares, and the reason the game
+   reads as an instrument rather than a website. */
+.graticule {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.grid {
+  position: absolute;
+  inset: -1px;
+  background-image:
+    linear-gradient(to right, var(--graticule-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--graticule-color) 1px, transparent 1px);
+  background-size: var(--graticule-size) var(--graticule-size);
+}
+
+/* Every fifth line is drawn heavier, the way a printed chart marks tens. */
+.grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--graticule-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--graticule-color) 1px, transparent 1px);
+  background-size: calc(var(--graticule-size) * 5) calc(var(--graticule-size) * 5);
+}
+
+/* A single vertical rule marking the prime meridian, running off both edges. */
+.meridian {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(200, 155, 60, 0.14) 18%,
+    rgba(200, 155, 60, 0.14) 82%,
+    transparent
+  );
+}
+
+/* Vignette, so the corners fall away and attention lands in the middle. */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 120% 90% at 50% 42%,
+    transparent 30%,
+    rgba(8, 9, 11, 0.55) 78%,
+    rgba(8, 9, 11, 0.9) 100%
+  );
+}
+
+/* Film grain. Fine enough to read as paper tooth rather than as noise. */
+.grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* A slow sweep along the meridian, used on the landing screen only. Purely
+   atmospheric, so it is the first thing dropped under reduced motion. */
+.sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--brass) 45%,
+    var(--brass-bright) 50%,
+    var(--brass) 55%,
+    transparent
+  );
+  opacity: 0;
+  animation: sweep 9s var(--ease-settle) infinite;
+}
+
+@keyframes sweep {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%) scaleY(0.4);
+  }
+  12% {
+    opacity: 0.5;
+  }
+  40% {
+    opacity: 0.5;
+  }
+  60% {
+    opacity: 0;
+    transform: translateY(100%) scaleY(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%) scaleY(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    display: none;
+  }
+}
