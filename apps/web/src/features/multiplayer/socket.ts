@@ -30,12 +30,15 @@ const RETRY_DELAYS = [500, 1_000, 2_000, 4_000, 8_000, 15_000];
 const HEARTBEAT_INTERVAL_MS = 25_000;
 
 /**
- * Attempts without ever connecting before we call the server unreachable.
+ * How long to keep trying a server we have never reached before saying so.
  *
- * Two is enough to rule out a transient hiccup while still failing fast enough
- * that a player is not left staring at a button that does nothing.
+ * Measured in time rather than attempts on purpose. Free hosting tiers put an
+ * idle service to sleep and take the better part of a minute to wake it, so a
+ * couple of quick failures mean nothing. Ninety seconds is comfortably past
+ * that wake-up while still short enough that a genuinely absent server is
+ * reported rather than left spinning.
  */
-const ATTEMPTS_BEFORE_UNREACHABLE = 2;
+const UNREACHABLE_AFTER_MS = 90_000;
 
 export function socketUrl(): string {
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -75,6 +78,8 @@ export class GameSocket {
   private closedByUs = false;
   /** Whether a connection has ever succeeded, which separates "lost" from "absent". */
   private everConnected = false;
+  /** When we first started trying, used to time out a server that never wakes. */
+  private firstAttemptAt = 0;
 
   /** Queued while the socket is still opening. */
   private outbox: ClientMessage[] = [];
@@ -87,6 +92,7 @@ export class GameSocket {
     if (this.socket && this.socket.readyState <= WebSocket.OPEN) return;
 
     this.closedByUs = false;
+    if (this.firstAttemptAt === 0) this.firstAttemptAt = Date.now();
     this.listeners.onStatus(this.attempt === 0 ? "connecting" : "reconnecting");
 
     const socket = new WebSocket(socketUrl());
@@ -164,7 +170,8 @@ export class GameSocket {
 
     // Keep retrying either way, quietly, in case the server is only just coming
     // up. What changes is what the player is told while that happens.
-    const givenUp = !this.everConnected && this.attempt > ATTEMPTS_BEFORE_UNREACHABLE;
+    const givenUp =
+      !this.everConnected && Date.now() - this.firstAttemptAt > UNREACHABLE_AFTER_MS;
     this.listeners.onStatus(givenUp ? "unreachable" : "reconnecting");
 
     this.retryTimer = window.setTimeout(() => this.connect(), delay);

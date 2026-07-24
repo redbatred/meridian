@@ -15,6 +15,14 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         "~": fileURLToPath(new URL("./src", import.meta.url)),
+        // Compile the shared package from source rather than its built output.
+        // Vite handles the TypeScript itself, so this keeps hot reload working
+        // when editing shared code and means a web build never has to wait for
+        // that package to be built first. The server, which runs on plain Node,
+        // consumes the emitted JavaScript instead.
+        "@meridian/shared": fileURLToPath(
+          new URL("../../packages/shared/src/index.ts", import.meta.url),
+        ),
       },
     },
     server: {

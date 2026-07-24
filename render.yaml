@@ -1,0 +1,39 @@
+# Deploys the multiplayer game server to Render.
+#
+# Render is used here because its free tier runs a persistent process and
+# supports WebSockets, which is exactly what this server needs and exactly what
+# serverless hosts like Vercel cannot do. The web app stays on Vercel; only the
+# server lives here.
+#
+# To deploy: New -> Blueprint in the Render dashboard, point it at this repo,
+# and set CORS_ORIGIN to the web app's URL when prompted.
+#
+# The free plan sleeps a service that has been idle for fifteen minutes and
+# takes roughly a minute to wake it. Rooms are held in memory, so a sleep clears
+# any that are open. Both are fine for pick-up games; neither is acceptable if
+# you want rooms to survive, which is what the paid tier buys you.
+services:
+  - type: web
+    name: meridian-server
+    runtime: node
+    plan: free
+    region: frankfurt
+
+    # corepack picks up the pnpm version pinned in package.json#packageManager.
+    # The shared package is built first: the server runs as plain Node in
+    # production and imports its emitted JavaScript, not its source.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @meridian/shared build && pnpm --filter @meridian/server build
+    startCommand: pnpm --filter @meridian/server start
+
+    # Render restarts the service if this stops answering.
+    healthCheckPath: /api/health
+
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # The web app's origin, e.g. https://meridian.vercel.app
+      # Set in the dashboard rather than committed, since it differs per deploy.
+      - key: CORS_ORIGIN
+        sync: false

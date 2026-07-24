@@ -328,6 +328,15 @@ export function PartyScreen() {
               </Prose>
             </div>
 
+            {status === "connecting" || status === "reconnecting" ? (
+              <Panel className={styles.waking}>
+                <Prose size="sm">
+                  Reaching the game server. Free hosting puts a server to sleep when nobody is
+                  using it, so the first connection of the day can take up to a minute to wake it.
+                </Prose>
+              </Panel>
+            ) : null}
+
             {status === "unreachable" ? (
               <Panel className={styles.offline}>
                 <PanelHeader title="No game server" aside="multiplayer unavailable" />

@@ -68,6 +68,12 @@
   background-color: var(--far);
 }
 
+/* Shown while a sleeping free-tier server is being woken. */
+.waking {
+  border-color: var(--brass-wash-strong);
+  background-color: var(--brass-wash);
+}
+
 /* Shown in place of a dead Create button when no server is answering. */
 .offline {
   border-color: rgba(191, 98, 66, 0.35);

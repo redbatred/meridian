@@ -3,8 +3,15 @@
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist",
-    "noEmit": true,
+    // Emits real JavaScript. The server runs as plain `node dist/index.js` in
+    // production, where nothing compiles TypeScript on the fly, so this package
+    // has to ship JS and declarations rather than source.
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
     "types": ["vitest/globals"]
   },
+  "exclude": ["src/__tests__"],
   "include": ["src"]
 }

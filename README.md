@@ -103,23 +103,40 @@ entirely in the browser.
 
 **`apps/server` is a long-lived process, not a serverless function.** It holds
 open WebSocket connections and keeps room state in memory between messages.
-Serverless platforms, Vercel included, cannot host that. Multiplayer needs a
-host that runs a persistent process, such as Railway, Render or Fly.io:
+Serverless platforms, Vercel included, cannot host that, so multiplayer needs a
+second host that runs a persistent process.
+
+`render.yaml` in this repository configures one on Render's free tier, which
+runs a real process and supports WebSockets without a payment card. In the
+Render dashboard choose **New → Blueprint**, point it at this repo, and set
+`CORS_ORIGIN` to the web app's URL when prompted. Railway and Fly.io work
+equally well if you would rather use those:
 
 ```bash
 pnpm --filter @meridian/server build
-pnpm --filter @meridian/server start   # honours PORT
+pnpm --filter @meridian/server start   # honours PORT, binds 0.0.0.0
 ```
 
-Then point the web app at it by setting an environment variable at build time:
+Then tell the web app where the server is, as a Vercel environment variable:
 
 ```
-VITE_SERVER_URL=https://your-server-host.example.com
+VITE_SERVER_URL=https://your-server.onrender.com
 ```
+
+Give it the plain base URL with no path; the client swaps the scheme for
+`wss://` and appends `/ws` itself. **Redeploy after setting it.** `VITE_*`
+variables are compiled into the bundle at build time rather than read in the
+browser, so setting one without rebuilding changes nothing.
 
 Without it the client assumes the server shares its origin, which is true in a
-single-host deployment and false on a static host, where multiplayer will simply
-fail to connect. Set `CORS_ORIGIN` on the server to the web app's URL.
+single-host deployment and false on a static host, where multiplayer will fail
+to connect and say so.
+
+Two things about free tiers worth knowing before you rely on one: the service
+sleeps after about fifteen minutes idle and takes roughly a minute to wake, and
+because rooms live in memory, sleeping clears any that are open. The client
+waits ninety seconds before declaring a server unreachable for exactly this
+reason, and says it is waking one while it does.
 
 ## Attribution
 
