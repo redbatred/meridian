@@ -92,11 +92,20 @@ The two apps have genuinely different hosting needs, and this is the one thing
 worth getting right up front.
 
 **`apps/web` is a static site.** It builds to plain files and goes anywhere:
-Vercel, Netlify, Cloudflare Pages, GitHub Pages. The `vercel.json` in this
-repository already configures it, so on Vercel leave **Root Directory set to the
-repository root** and it will build the web app and nothing else. Pointing the
-root directory at `apps/server` instead makes Vercel try to build the game
-server, which is not what you want and will not work.
+Vercel, Netlify, Cloudflare Pages, GitHub Pages.
+
+On Vercel, set **Root Directory to `apps/web`** and leave everything else alone.
+Vercel then recognises a Vite app, builds it with `pnpm build`, and finds the
+output in `dist`, while still installing the whole workspace so the shared
+package resolves. `apps/web/vercel.json` supplies the one thing detection cannot
+guess: rewriting every path to `index.html`, without which a refresh on `/play`
+or `/party/ABC123` returns a 404, because those routes exist only in the router.
+
+Two things to avoid. Pointing Root Directory at the repository root works only
+if no Framework Preset is set in the dashboard, since a preset resolves its
+output directory against the root and the build writes to `apps/web/dist`.
+Pointing it at `apps/server` makes Vercel build the game server, which cannot
+run there at all.
 
 Single player is complete on a static host: Classic, Daily and Streak all run
 entirely in the browser.
