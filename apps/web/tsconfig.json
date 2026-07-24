@@ -6,7 +6,13 @@
     "types": ["vite/client", "google.maps"],
     "baseUrl": ".",
     "paths": {
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      // Resolve the shared package to its source, exactly as the Vite alias
+      // does. The package itself points at its built output, which the server
+      // needs but the web app does not: without this, type checking the web app
+      // would require building another package first, and a clean checkout
+      // would fail before Vite ever ran.
+      "@meridian/shared": ["../../packages/shared/src/index.ts"]
     }
   },
   "include": ["src", "vite.config.ts"]
