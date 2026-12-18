@@ -1,6 +1,6 @@
 # Meridian
 
-![A four-player party room in Meridian: join code, player list and the host's map settings](docs/media/party-lobby.jpg)
+![A round in progress in Meridian: the street-level view, with the guess map pinned open and a pin dropped in Western Australia](docs/media/gameplay.jpg)
 
 Meridian is a real-time multiplayer geography game for the browser. Each round puts you at a street-level view somewhere on Earth. You read the road markings, the plants, the light and the signs, then drop a pin on the map, and the closer you land the more points you score. You can play solo, take the daily challenge, or open a room and race friends through the same locations while the scoreboard updates on every guess. Rounds use real street photography from Mapillary or Google Street View, or Expedition, a procedural landscape built from each location's coordinates that needs no account or key.
 
@@ -16,11 +16,11 @@ Meridian is a real-time multiplayer geography game for the browser. Each round p
 ## Stack
 
 - **Language and tooling:** TypeScript throughout, in a pnpm workspace monorepo.
-- **Client:** React 19, Vite 6, React Router 7 and Zustand. Three.js draws the panorama, and Leaflet draws the guess map, with a d3-geo vector map as the offline fallback.
+- **Client:** React 19, Vite 6, React Router 7 and Zustand. Three.js draws the panorama. Leaflet draws the guess map over OpenStreetMap tiles, with a d3-geo vector map as the offline fallback.
 - **Server:** Node, Fastify 5 and @fastify/websocket.
 - **Shared:** Zod schemas for the wire protocol, plus the scoring and geometry code. Tested with Vitest.
 - **Hosting:** Vercel for the web app. `render.yaml` deploys the game server to Render.
-- **Credits:** map data © OpenStreetMap contributors, tiles by CARTO. Street imagery comes from Mapillary or Google Street View.
+- **Credits:** map data and map tiles © OpenStreetMap contributors, served by the OpenStreetMap Foundation's tile server. Street imagery comes from Mapillary or Google Street View.
 
 ## How it's built
 
@@ -37,7 +37,7 @@ apps/web          The React client: panorama renderer, guess map, game and room 
 - **Validated snapshot protocol.** Every message in both directions is parsed against the Zod schemas in `packages/shared/src/protocol/messages.ts`. After each change the room broadcasts its full public state, plus small events for the client to animate. A client that reconnects takes the latest snapshot, with no stream of changes to replay.
 - **Seeded locations.** The daily challenge and room rounds come from a string-seeded random generator. Every player gets the same locations, and no location list is stored anywhere.
 - **Imagery behind one interface.** Street View, Mapillary and Expedition each implement the same provider interface. If a key is missing, the game falls back to Expedition, so it is playable before anything is configured. Every source is drawn as an equirectangular texture on a Three.js sphere.
-- **Raster tiles for the guess map.** The panorama already holds a WebGL context, and a second heavy one can make the browser drop the first. The map uses Leaflet raster tiles, which don't need the GPU.
+- **Raster tiles for the guess map.** The panorama already holds a WebGL context, and a second heavy one can make the browser drop the first. The map uses Leaflet with OpenStreetMap raster tiles, which don't need the GPU. A CSS filter mutes the tiles to match the game's palette. If the tile server can't be reached, the game switches to an offline vector map drawn with d3-geo.
 - **Split deployment.** The web app is a static build with a single-page rewrite (`apps/web/vercel.json`). The server holds open sockets and keeps rooms in memory, so it runs as a long-lived process on a separate host. `VITE_SERVER_URL` points the client at it.
 
 ## Run locally
@@ -50,13 +50,11 @@ pnpm build    # compiles the shared package, which the server imports
 pnpm dev      # web app on http://localhost:5173, game server on :8787
 ```
 
+Open http://localhost:5173 and pick a mode to play.
+
 The game works in Expedition mode with no keys. For real street photography, copy `.env.example` to `.env.local` and add a Mapillary token or a Google Maps key, or paste one into the setup screen.
 
 `pnpm test` runs the shared package's tests, and `pnpm typecheck` checks every package.
-
-## Play
-
-[meridian-web-red999.vercel.app](https://meridian-web-red999.vercel.app)
 
 ## Licence
 
