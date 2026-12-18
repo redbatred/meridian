@@ -71,3 +71,10 @@
   background-color: #c4d0d6;
   font-family: var(--font-ui);
 }
+
+/* OpenStreetMap's standard style is drawn for bright daylight screens. Muting
+   it a little brings it into the paper palette of the rest of the game while
+   keeping the road colours that help place a guess. */
+.map :global(.leaflet-tile-pane) {
+  filter: saturate(0.55) sepia(0.12);
+}

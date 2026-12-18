@@ -11,9 +11,12 @@ import styles from "./TileGuessMap.module.css";
 /**
  * The real guess map: roads, towns, coastlines and place names.
  *
- * Tiles come from CARTO's light basemap, drawn from OpenStreetMap data. It is
- * free, needs no API key and no account, and its pale palette already matches
- * the paper cartography the rest of the interface uses.
+ * Tiles come from the OpenStreetMap Foundation's standard tile server. It needs
+ * no API key and no account, and its usage policy allows light use like this
+ * as long as the map credits OpenStreetMap, the browser sends its normal
+ * Referer, and the client does not bulk download or prefetch. A CSS filter in
+ * the stylesheet mutes its colours toward the paper palette the rest of the
+ * interface uses.
  *
  * Raster tiles on Leaflet rather than vector tiles on WebGL, deliberately. The
  * panorama already holds a WebGL context, and asking the browser for a second
@@ -22,9 +25,20 @@ import styles from "./TileGuessMap.module.css";
  * the two never compete for the GPU.
  */
 
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+/**
+ * Failed tiles, with none loaded yet, after which the server counts as
+ * unreachable and the caller swaps in the offline map.
+ */
+const FAILURES_BEFORE_GIVING_UP = 4;
+
+interface TileGuessMapProps extends GuessMapProps {
+  /** Called once if the tile server cannot be reached at all. */
+  onTilesUnavailable?: () => void;
+}
 
 export function TileGuessMap({
   onPick,
@@ -33,7 +47,8 @@ export function TileGuessMap({
   fitBounds,
   readonly = false,
   className,
-}: GuessMapProps) {
+  onTilesUnavailable,
+}: TileGuessMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerLayerRef = useRef<L.LayerGroup | null>(null);
@@ -45,6 +60,8 @@ export function TileGuessMap({
   pickRef.current = onPick;
   const readonlyRef = useRef(readonly);
   readonlyRef.current = readonly;
+  const unavailableRef = useRef(onTilesUnavailable);
+  unavailableRef.current = onTilesUnavailable;
 
   /* ----------------------------------------------------------------- setup */
 
@@ -66,15 +83,27 @@ export function TileGuessMap({
       rotate: false,
     } as L.MapOptions);
 
-    L.tileLayer(TILE_URL, {
+    const tiles = L.tileLayer(TILE_URL, {
       attribution: TILE_ATTRIBUTION,
-      subdomains: "abcd",
-      maxZoom: 20,
-      // Serve sharper tiles to high density screens.
-      detectRetina: true,
+      maxZoom: 19,
+      // The tile policy asks for a Referer, so make sure one is always sent.
+      referrerPolicy: "strict-origin-when-cross-origin",
       // Keep the vertical edges clean rather than repeating the poles.
       noWrap: false,
     }).addTo(map);
+
+    // A blocked or unreachable tile server leaves a blank map that still takes
+    // clicks. If nothing has loaded and tiles keep failing, hand over to the
+    // offline map instead.
+    let loaded = 0;
+    let failed = 0;
+    tiles.on("tileload", () => {
+      loaded += 1;
+    });
+    tiles.on("tileerror", () => {
+      failed += 1;
+      if (loaded === 0 && failed === FAILURES_BEFORE_GIVING_UP) unavailableRef.current?.();
+    });
 
     lineLayerRef.current = L.layerGroup().addTo(map);
     markerLayerRef.current = L.layerGroup().addTo(map);
