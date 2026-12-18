@@ -73,9 +73,9 @@ export const MODES: readonly ModeDefinition[] = [
   {
     id: "royale",
     name: "Royale",
-    tagline: "Miss the cut and you are out",
+    tagline: "Run out of distance and you are out",
     description:
-      "A full room drops into the same place. The lowest scores are eliminated each round until one player remains.",
+      "A full room drops into the same place. Everyone starts with 15,000 km, every guess spends the distance it missed by, and running out eliminates you. Last one standing wins.",
     multiplayer: true,
     defaultRounds: Number.POSITIVE_INFINITY,
     defaultTimeSeconds: 75,
